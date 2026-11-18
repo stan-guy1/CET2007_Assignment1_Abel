@@ -43,6 +43,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="BountyHunter.cs" />
     <Compile Include="Character.cs" />
     <Compile Include="MaxHealthException1.cs" />
     <Compile Include="Program.cs" />
