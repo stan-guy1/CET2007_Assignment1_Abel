@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36511.14 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CET2007_Assignment1_Abel", "CET2007_Assignment1_Abel.csproj", "{B3D0B554-D622-4F59-AE81-CA16BA556874}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B3D0B554-D622-4F59-AE81-CA16BA556874}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B3D0B554-D622-4F59-AE81-CA16BA556874}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B3D0B554-D622-4F59-AE81-CA16BA556874}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B3D0B554-D622-4F59-AE81-CA16BA556874}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {5D5F466D-69B3-4BDF-B0B0-F44882AE186A}
+	EndGlobalSection
+EndGlobal
