@@ -102,7 +102,7 @@ namespace CET2007_Assignment1_Abel
         {
             if (target == null) throw new ArgumentNullException(nameof(target));
             if (SpecialCooldownRemaining > 0)
-                throw new SpecialAbilityOnCooldownException(SpecialAbilityName, SpecialCooldownRemaining);
+                throw new SpecialAbilityCooldown(SpecialAbilityName, SpecialCooldownRemaining);
 
             string result = PerformSpecial(target);
             SpecialCooldownRemaining = SpecialCooldownTurns;
