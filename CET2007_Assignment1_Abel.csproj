@@ -59,6 +59,7 @@
     <Compile Include="ForceWielder.cs" />
     <Compile Include="Iobserver.cs" />
     <Compile Include="Logger.cs" />
+    <Compile Include="LoggerTestRecords.cs" />
     <Compile Include="MaxHealthException1.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
