@@ -54,6 +54,7 @@
   <ItemGroup>
     <Compile Include="BountyHunter.cs" />
     <Compile Include="Character.cs" />
+    <Compile Include="CharacterTest.cs" />
     <Compile Include="ForceWielder.cs" />
     <Compile Include="MaxHealthException1.cs" />
     <Compile Include="Program.cs" />
