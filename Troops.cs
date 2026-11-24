@@ -7,11 +7,11 @@ using System.Threading.Tasks;
 namespace CET2007_Assignment1_Abel
 {
     /// <summary>Heavy fighter (the brief's "Knight"). Special: Shield Bash - extra damage.</summary>
-    public class Trooper : Character
+    public class Troops : Character
     {
         private const int ShieldBashBonus = 10;
 
-        public Trooper(int id, string name, int health, int attack, int defence)
+        public Troops(int id, string name, int health, int attack, int defence)
             : base(id, name, health, attack, defence) { }
 
         public override string CharacterType { get { return "Trooper"; } }
