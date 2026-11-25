@@ -59,6 +59,7 @@
     <Compile Include="CharacterTest.cs" />
     <Compile Include="Duel.cs" />
     <Compile Include="DuelLogObserver.cs" />
+    <Compile Include="DuelTests.cs" />
     <Compile Include="FactoryTests.cs" />
     <Compile Include="ForceWielder.cs" />
     <Compile Include="Iobserver.cs" />
