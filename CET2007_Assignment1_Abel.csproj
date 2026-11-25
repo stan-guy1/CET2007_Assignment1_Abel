@@ -57,6 +57,7 @@
     <Compile Include="CharacterDataSave.cs" />
     <Compile Include="CharacterFactory.cs" />
     <Compile Include="CharacterTest.cs" />
+    <Compile Include="Duel.cs" />
     <Compile Include="DuelLogObserver.cs" />
     <Compile Include="FactoryTests.cs" />
     <Compile Include="ForceWielder.cs" />
