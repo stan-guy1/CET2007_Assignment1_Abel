@@ -58,6 +58,7 @@
     <Compile Include="CharacterFactory.cs" />
     <Compile Include="CharacterTest.cs" />
     <Compile Include="DuelLogObserver.cs" />
+    <Compile Include="FactoryTests.cs" />
     <Compile Include="ForceWielder.cs" />
     <Compile Include="Iobserver.cs" />
     <Compile Include="Logger.cs" />
