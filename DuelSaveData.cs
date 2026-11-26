@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-public class Class1
+public class DuelSaveData
 {
     /// <summary>Summary of one finished duel, stored in duels.json.</summary>
     public class DuelSaveData
