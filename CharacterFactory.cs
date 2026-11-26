@@ -73,8 +73,8 @@ namespace CET2007_Assignment1_Abel
         {
             return new List<Character>
             {
-                Create("Trooper", 1, "Sergeant Vale", 120, 18, 12),
-                Create("Trooper", 2, "Corporal Dray", 110, 16, 14),
+                Create("Troops", 1, "Sergeant Vale", 120, 18, 12),
+                Create("Troops", 2, "Corporal Dray", 110, 16, 14),
                 Create("BountyHunter", 3, "Kessa", 85, 22, 6),
                 Create("BountyHunter", 4, "Brann", 80, 24, 5),
                 Create("ForceWielder", 5, "Aryn", 75, 20, 4),
