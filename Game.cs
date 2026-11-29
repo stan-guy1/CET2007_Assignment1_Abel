@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 
 namespace CET2007_Assignment1_Abel
-namespace CET2007_Victor_Prevot_Assignment
 {
     /// <summary>
     /// The console application: main menu, roster management, search, sort and the interactive duel.
@@ -48,6 +47,7 @@ namespace CET2007_Victor_Prevot_Assignment
                     switch (choice)
                     {
                         case 1: ListCharacters(); break;
+                        case 4: SortCharacters(); break;
                         case 8: SaveRoster(); break;
                         case 9: running = false; break;
                         default: Console.WriteLine("That feature has not been built yet."); break;
@@ -169,6 +169,99 @@ namespace CET2007_Victor_Prevot_Assignment
                     c.Id, c.Name, c.CharacterType, c.Health + "/" + c.MaxHealth, c.Attack, c.Defence));
             }
         }
+
+        private void SortCharacters()
+        {
+            Console.WriteLine();
+            Console.WriteLine("=== SORT ===");
+            Console.WriteLine("  Sort by: 1) ID  2) Name  3) Health  4) Attack  5) Defence");
+            int field = ReadInt("Field: ", 1, 5);
+            Console.WriteLine("  Order: 1) Ascending  2) Descending");
+            int order = ReadInt("Order: ", 1, 2);
+            Console.WriteLine("  Algorithm: 1) Bubble sort  2) Insertion sort");
+            int algorithm = ReadInt("Algorithm: ", 1, 2);
+
+            Comparison<Character> comparison;
+            switch (field)
+            {
+                case 1: comparison = CompareById; break;
+                case 2: comparison = CompareByName; break;
+                case 3: comparison = CompareByHealth; break;
+                case 4: comparison = CompareByAttack; break;
+                default: comparison = CompareByDefence; break;
+            }
+
+            if (order == 2)
+            {
+                Comparison<Character> ascending = comparison;
+                comparison = (a, b) => ascending(b, a);
+            }
+
+            // Sort a copy so the roster keeps its original order.
+            List<Character> sorted = new List<Character>(_roster);
+            string algorithmName;
+            if (algorithm == 1)
+            {
+                BubbleSort(sorted, comparison);
+                algorithmName = "Bubble Sort";
+            }
+            else
+            {
+                InsertionSort(sorted, comparison);
+                algorithmName = "Insertion Sort";
+            }
+
+            Console.WriteLine();
+            Console.WriteLine("Sorted with " + algorithmName + ":");
+            PrintCharacterTable(sorted);
+        }
+
+        // =====================================================================
+        //  Sorting algorithms (manual implementations) and comparers
+        // =====================================================================
+
+        /// <summary>Bubble sort with early exit. Stable, O(n^2).</summary>
+        public static void BubbleSort(List<Character> list, Comparison<Character> comparison)
+        {
+            int n = list.Count;
+            for (int pass = 0; pass < n - 1; pass++)
+            {
+                bool swapped = false;
+                for (int i = 0; i < n - 1 - pass; i++)
+                {
+                    if (comparison(list[i], list[i + 1]) > 0)
+                    {
+                        Character temp = list[i];
+                        list[i] = list[i + 1];
+                        list[i + 1] = temp;
+                        swapped = true;
+                    }
+                }
+                if (!swapped) break;
+            }
+        }
+
+        /// <summary>Insertion sort. Stable, O(n^2) worst case.</summary>
+        public static void InsertionSort(List<Character> list, Comparison<Character> comparison)
+        {
+            for (int i = 1; i < list.Count; i++)
+            {
+                Character key = list[i];
+                int j = i - 1;
+                while (j >= 0 && comparison(list[j], key) > 0)
+                {
+                    list[j + 1] = list[j];
+                    j--;
+                }
+                list[j + 1] = key;
+            }
+        }
+
+        public static int CompareById(Character a, Character b) { return a.Id.CompareTo(b.Id); }
+        public static int CompareByName(Character a, Character b) { return string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase); }
+        public static int CompareByHealth(Character a, Character b) { return a.Health.CompareTo(b.Health); }
+        public static int CompareByAttack(Character a, Character b) { return a.Attack.CompareTo(b.Attack); }
+        public static int CompareByDefence(Character a, Character b) { return a.Defence.CompareTo(b.Defence); }
 
         // =====================================================================
         //  Validated console input
