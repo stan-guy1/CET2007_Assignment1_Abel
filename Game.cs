@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 
 namespace CET2007_Assignment1_Abel
+namespace CET2007_Victor_Prevot_Assignment
 {
     /// <summary>
     /// The console application: main menu, roster management, search, sort and the interactive duel.
@@ -46,6 +47,7 @@ namespace CET2007_Assignment1_Abel
                 {
                     switch (choice)
                     {
+                        case 1: ListCharacters(); break;
                         case 8: SaveRoster(); break;
                         case 9: running = false; break;
                         default: Console.WriteLine("That feature has not been built yet."); break;
@@ -141,6 +143,32 @@ namespace CET2007_Assignment1_Abel
         // =====================================================================
         //  Menu actions and display helpers
         // =====================================================================
+
+        private void ListCharacters()
+        {
+            Console.WriteLine();
+            Console.WriteLine("=== ALL CHARACTERS ===");
+            PrintCharacterTable(_roster);
+        }
+
+        private static void PrintCharacterTable(List<Character> characters)
+        {
+            Console.WriteLine(string.Format("{0,-5}{1,-16}{2,-14}{3,10}{4,6}{5,6}",
+                "ID", "Name", "Type", "HP", "ATK", "DEF"));
+            Console.WriteLine(new string('-', 57));
+
+            if (characters.Count == 0)
+            {
+                Console.WriteLine("(no characters)");
+                return;
+            }
+
+            foreach (Character c in characters)
+            {
+                Console.WriteLine(string.Format("{0,-5}{1,-16}{2,-14}{3,10}{4,6}{5,6}",
+                    c.Id, c.Name, c.CharacterType, c.Health + "/" + c.MaxHealth, c.Attack, c.Defence));
+            }
+        }
 
         // =====================================================================
         //  Validated console input
