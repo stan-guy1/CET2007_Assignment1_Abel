@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-public class DuelSaveData
+namespace CET2007_Assignment1_Abel
 {
     /// <summary>Summary of one finished duel, stored in duels.json.</summary>
     public class DuelSaveData
