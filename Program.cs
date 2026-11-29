@@ -6,10 +6,12 @@ using System.Threading.Tasks;
 
 namespace CET2007_Assignment1_Abel
 {
-    internal class Program
+    internal static class Program
     {
-        static void Main(string[] args)
+        // Kept deliberately minimal: everything else happens in Game.
+        private static void Main()
         {
+            new Game().Run();
         }
     }
 }
