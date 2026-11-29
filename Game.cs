@@ -1,5 +1,6 @@
 ﻿using System;
-
+using System.Collections.Generic;
+using System.IO;
 
 namespace CET2007_Assignment1_Abel
 {
@@ -23,6 +24,7 @@ namespace CET2007_Assignment1_Abel
             try
             {
                 Console.WriteLine("Welcome to the Console Duel System");
+                LoadRoster();
                 MainLoop();
             }
             catch (EndOfStreamException)
@@ -44,6 +46,7 @@ namespace CET2007_Assignment1_Abel
                 {
                     switch (choice)
                     {
+                        case 8: SaveRoster(); break;
                         case 9: running = false; break;
                         default: Console.WriteLine("That feature has not been built yet."); break;
                     }
@@ -67,6 +70,7 @@ namespace CET2007_Assignment1_Abel
                 if (running) WaitForEnter();
             }
 
+            TrySaveRoster();
             Console.WriteLine("Goodbye!");
         }
 
@@ -83,6 +87,55 @@ namespace CET2007_Assignment1_Abel
             Console.WriteLine("  7) View duel history");
             Console.WriteLine("  8) Save characters");
             Console.WriteLine("  9) Exit");
+        }
+
+        // =====================================================================
+        //  Loading and saving
+        // =====================================================================
+
+        private void LoadRoster()
+        {
+            try
+            {
+                _roster = _saveData.LoadCharacters();
+                Console.WriteLine("Loaded " + _roster.Count + " character(s) from characters.json.");
+            }
+            catch (FileNotFoundException)
+            {
+                Console.WriteLine("No character file found - creating the default roster.");
+                _roster = CharacterFactory.CreateDefaultRoster();
+                TrySaveRoster();
+            }
+            catch (InvalidDataException ex)
+            {
+                Console.WriteLine("The character file is damaged: " + ex.Message);
+                Console.WriteLine("Using the default roster instead (the damaged file is replaced on the next save).");
+                _roster = CharacterFactory.CreateDefaultRoster();
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                Console.WriteLine("Could not read the character file: " + ex.Message);
+                Console.WriteLine("Using the default roster instead.");
+                _roster = CharacterFactory.CreateDefaultRoster();
+            }
+        }
+
+        private void SaveRoster()
+        {
+            _saveData.SaveCharacters(_roster);
+            Console.WriteLine("Characters saved to " + _saveData.CharactersPath);
+        }
+
+        private void TrySaveRoster()
+        {
+            try
+            {
+                SaveRoster();
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                Console.WriteLine("Could not save characters: " + ex.Message);
+            }
         }
 
         // =====================================================================
