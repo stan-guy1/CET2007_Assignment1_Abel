@@ -47,6 +47,8 @@ namespace CET2007_Assignment1_Abel
                     switch (choice)
                     {
                         case 1: ListCharacters(); break;
+                        case 2: ViewCharacterDetails(); break;
+                        case 3: SearchCharacters(); break;
                         case 4: SortCharacters(); break;
                         case 8: SaveRoster(); break;
                         case 9: running = false; break;
@@ -214,6 +216,110 @@ namespace CET2007_Assignment1_Abel
             Console.WriteLine();
             Console.WriteLine("Sorted with " + algorithmName + ":");
             PrintCharacterTable(sorted);
+        }
+
+        private void ViewCharacterDetails()
+        {
+            int id = ReadInt("Enter character ID: ", 0, int.MaxValue);
+            Character found = FindByIdBinary(id);
+
+            Console.WriteLine();
+            if (found == null)
+                Console.WriteLine("No character with ID " + id + ".");
+            else
+                Console.WriteLine(found.GetInfo());
+        }
+
+        private void SearchCharacters()
+        {
+            Console.WriteLine();
+            Console.WriteLine("=== SEARCH ===");
+            Console.WriteLine("  1) By ID   (binary search)");
+            Console.WriteLine("  2) By name (linear search, partial match)");
+            Console.WriteLine("  3) By type (linear search)");
+            int mode = ReadInt("Search by: ", 1, 3);
+
+            List<Character> results = new List<Character>();
+            switch (mode)
+            {
+                case 1:
+                    int id = ReadInt("Enter ID: ", 0, int.MaxValue);
+                    Character found = FindByIdBinary(id);
+                    if (found != null) results.Add(found);
+                    break;
+                case 2:
+                    string text = ReadNonEmpty("Enter name (or part of it): ");
+                    results = LinearSearchByName(_roster, text);
+                    break;
+                default:
+                    string type = ChooseCharacterType();
+                    results = LinearSearchByType(_roster, type);
+                    break;
+            }
+
+            Console.WriteLine();
+            Console.WriteLine(results.Count + " result(s):");
+            PrintCharacterTable(results);
+        }
+
+        private static string ChooseCharacterType()
+        {
+            Console.WriteLine("  1) Trooper  2) BountyHunter  3) ForceWielder");
+            int choice = ReadInt("Type: ", 1, 3);
+            return CharacterFactory.TypeNames[choice - 1];
+        }
+
+        // =====================================================================
+        //  Search algorithms (manual implementations)
+        // =====================================================================
+
+        /// <summary>Binary search needs sorted data, so sort a copy by ID first, then search it. O(log n).</summary>
+        private Character FindByIdBinary(int id)
+        {
+            List<Character> sortedById = new List<Character>(_roster);
+            InsertionSort(sortedById, CompareById);
+
+            int index = BinarySearchById(sortedById, id);
+            return index < 0 ? null : sortedById[index];
+        }
+
+        /// <summary>
+        /// Binary search by ID. The list MUST already be sorted by ID (ascending).
+        /// Returns the index of the match, or -1 if not found. O(log n).
+        /// </summary>
+        public static int BinarySearchById(List<Character> sortedById, int id)
+        {
+            int low = 0;
+            int high = sortedById.Count - 1;
+
+            while (low <= high)
+            {
+                int mid = low + (high - low) / 2;
+                int midId = sortedById[mid].Id;
+
+                if (midId == id) return mid;
+                if (midId < id) low = mid + 1;
+                else high = mid - 1;
+            }
+            return -1;
+        }
+
+        public static List<Character> LinearSearchByName(List<Character> characters, string text)
+        {
+            List<Character> matches = new List<Character>();
+            foreach (Character c in characters)
+                if (c.Name.IndexOf(text.Trim(), StringComparison.OrdinalIgnoreCase) >= 0)
+                    matches.Add(c);
+            return matches;
+        }
+
+        public static List<Character> LinearSearchByType(List<Character> characters, string type)
+        {
+            List<Character> matches = new List<Character>();
+            foreach (Character c in characters)
+                if (string.Equals(c.CharacterType, type, StringComparison.OrdinalIgnoreCase))
+                    matches.Add(c);
+            return matches;
         }
 
         // =====================================================================
