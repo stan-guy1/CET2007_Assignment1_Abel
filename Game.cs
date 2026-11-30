@@ -4,432 +4,98 @@ using System.IO;
 
 namespace CET2007_Assignment1_Abel
 {
-    /// <summary>
-    /// The console application: main menu, roster management, search, sort and the interactive duel.
-    /// Program.cs only creates this class and calls Run().
-    /// </summary>
-    public class Game
+    [TestClass]
+    public class SortSearchTests
     {
-        private readonly SaveDataManager _saveData = new SaveDataManager();
-        private readonly DuelLogObserver _logObserver = new DuelLogObserver();
-        private readonly Random _rng = new Random();
-        private List<Character> _roster = new List<Character>();
-
-        // =====================================================================
-        //  Entry point and main menu
-        // =====================================================================
-
-        public void Run()
+        // Every sort test runs against BOTH hand-written algorithms.
+        private static readonly Action<List<Character>, Comparison<Character>>[] SortAlgorithms =
         {
-            try
+            Game.BubbleSort,
+            Game.InsertionSort
+        };
+
+        private static List<Character> Sample()
+        {
+            return new List<Character>
             {
-                Console.WriteLine("Welcome to the Console Duel System");
-                LoadRoster();
-                MainLoop();
-            }
-            catch (EndOfStreamException)
-            {
-                Console.WriteLine();
-                Console.WriteLine("Input closed - exiting.");
-            }
+                new Trooper(3, "Cara", 100, 10, 5),
+                new BountyHunter(1, "Alan", 60, 10, 5),
+                new ForceWielder(4, "Bea", 80, 10, 5),
+                new Trooper(2, "Dan", 120, 10, 5)
+            };
         }
 
-        private void MainLoop()
+        [TestMethod]
+        public void Sort_ByHealthAscending()
         {
-            bool running = true;
-            while (running)
+            foreach (var sort in SortAlgorithms)
             {
-                ShowMenu();
-                int choice = ReadInt("Select an option: ", 1, 9);
+                List<Character> list = Sample();
 
-                try
-                {
-                    switch (choice)
-                    {
-                        case 1: ListCharacters(); break;
-                        case 2: ViewCharacterDetails(); break;
-                        case 3: SearchCharacters(); break;
-                        case 4: SortCharacters(); break;
-                        case 8: SaveRoster(); break;
-                        case 9: running = false; break;
-                        default: Console.WriteLine("That feature has not been built yet."); break;
-                    }
-                }
-                catch (InvalidDataException ex)
-                {
-                    Console.WriteLine();
-                    Console.WriteLine("Data file problem: " + ex.Message);
-                }
-                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-                {
-                    Console.WriteLine();
-                    Console.WriteLine("File error: " + ex.Message);
-                }
-                catch (ArgumentException ex)
-                {
-                    Console.WriteLine();
-                    Console.WriteLine("Invalid data: " + ex.Message);
-                }
+                sort(list, Game.CompareByHealth);
 
-                if (running) WaitForEnter();
-            }
-
-            TrySaveRoster();
-            Console.WriteLine("Goodbye!");
-        }
-
-        private static void ShowMenu()
-        {
-            Console.WriteLine();
-            Console.WriteLine("=== MAIN MENU ===");
-            Console.WriteLine("  1) List all characters");
-            Console.WriteLine("  2) View character details");
-            Console.WriteLine("  3) Search characters");
-            Console.WriteLine("  4) Sort characters");
-            Console.WriteLine("  5) Start a duel");
-            Console.WriteLine("  6) Add a new character");
-            Console.WriteLine("  7) View duel history");
-            Console.WriteLine("  8) Save characters");
-            Console.WriteLine("  9) Exit");
-        }
-
-        // =====================================================================
-        //  Loading and saving
-        // =====================================================================
-
-        private void LoadRoster()
-        {
-            try
-            {
-                _roster = _saveData.LoadCharacters();
-                Console.WriteLine("Loaded " + _roster.Count + " character(s) from characters.json.");
-            }
-            catch (FileNotFoundException)
-            {
-                Console.WriteLine("No character file found - creating the default roster.");
-                _roster = CharacterFactory.CreateDefaultRoster();
-                TrySaveRoster();
-            }
-            catch (InvalidDataException ex)
-            {
-                Console.WriteLine("The character file is damaged: " + ex.Message);
-                Console.WriteLine("Using the default roster instead (the damaged file is replaced on the next save).");
-                _roster = CharacterFactory.CreateDefaultRoster();
-            }
-            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-            {
-                Console.WriteLine("Could not read the character file: " + ex.Message);
-                Console.WriteLine("Using the default roster instead.");
-                _roster = CharacterFactory.CreateDefaultRoster();
+                CollectionAssert.AreEqual(new[] { 60, 80, 100, 120 }, list.Select(c => c.Health).ToArray());
             }
         }
 
-        private void SaveRoster()
+        [TestMethod]
+        public void Sort_ByNameDescending()
         {
-            _saveData.SaveCharacters(_roster);
-            Console.WriteLine("Characters saved to " + _saveData.CharactersPath);
-        }
+            foreach (var sort in SortAlgorithms)
+            {
+                List<Character> list = Sample();
 
-        private void TrySaveRoster()
-        {
-            try
-            {
-                SaveRoster();
-            }
-            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
-            {
-                Console.WriteLine("Could not save characters: " + ex.Message);
+                sort(list, (a, b) => Game.CompareByName(b, a));
+
+                CollectionAssert.AreEqual(new[] { "Dan", "Cara", "Bea", "Alan" }, list.Select(c => c.Name).ToArray());
             }
         }
 
-        // =====================================================================
-        //  Menu actions and display helpers
-        // =====================================================================
-
-        private void ListCharacters()
+        [TestMethod]
+        public void Sort_EmptyAndSingleItemLists_AreUnchanged()
         {
-            Console.WriteLine();
-            Console.WriteLine("=== ALL CHARACTERS ===");
-            PrintCharacterTable(_roster);
-        }
-
-        private static void PrintCharacterTable(List<Character> characters)
-        {
-            Console.WriteLine(string.Format("{0,-5}{1,-16}{2,-14}{3,10}{4,6}{5,6}",
-                "ID", "Name", "Type", "HP", "ATK", "DEF"));
-            Console.WriteLine(new string('-', 57));
-
-            if (characters.Count == 0)
+            foreach (var sort in SortAlgorithms)
             {
-                Console.WriteLine("(no characters)");
-                return;
-            }
+                var empty = new List<Character>();
+                var single = new List<Character> { new Trooper(1, "Solo", 10, 1, 1) };
 
-            foreach (Character c in characters)
-            {
-                Console.WriteLine(string.Format("{0,-5}{1,-16}{2,-14}{3,10}{4,6}{5,6}",
-                    c.Id, c.Name, c.CharacterType, c.Health + "/" + c.MaxHealth, c.Attack, c.Defence));
+                sort(empty, Game.CompareById);
+                sort(single, Game.CompareById);
+
+                Assert.AreEqual(0, empty.Count);
+                Assert.AreEqual(1, single.Count);
             }
         }
 
-        private void SortCharacters()
+        [TestMethod]
+        public void BinarySearchById_FindsExistingIdAndReturnsMinusOneWhenMissing()
         {
-            Console.WriteLine();
-            Console.WriteLine("=== SORT ===");
-            Console.WriteLine("  Sort by: 1) ID  2) Name  3) Health  4) Attack  5) Defence");
-            int field = ReadInt("Field: ", 1, 5);
-            Console.WriteLine("  Order: 1) Ascending  2) Descending");
-            int order = ReadInt("Order: ", 1, 2);
-            Console.WriteLine("  Algorithm: 1) Bubble sort  2) Insertion sort");
-            int algorithm = ReadInt("Algorithm: ", 1, 2);
+            List<Character> list = Sample();
+            Game.InsertionSort(list, Game.CompareById);   // binary search needs sorted data: IDs 1,2,3,4
 
-            Comparison<Character> comparison;
-            switch (field)
-            {
-                case 1: comparison = CompareById; break;
-                case 2: comparison = CompareByName; break;
-                case 3: comparison = CompareByHealth; break;
-                case 4: comparison = CompareByAttack; break;
-                default: comparison = CompareByDefence; break;
-            }
-
-            if (order == 2)
-            {
-                Comparison<Character> ascending = comparison;
-                comparison = (a, b) => ascending(b, a);
-            }
-
-            // Sort a copy so the roster keeps its original order.
-            List<Character> sorted = new List<Character>(_roster);
-            string algorithmName;
-            if (algorithm == 1)
-            {
-                BubbleSort(sorted, comparison);
-                algorithmName = "Bubble Sort";
-            }
-            else
-            {
-                InsertionSort(sorted, comparison);
-                algorithmName = "Insertion Sort";
-            }
-
-            Console.WriteLine();
-            Console.WriteLine("Sorted with " + algorithmName + ":");
-            PrintCharacterTable(sorted);
+            Assert.AreEqual(2, Game.BinarySearchById(list, 3));
+            Assert.AreEqual(0, Game.BinarySearchById(list, 1));
+            Assert.AreEqual(-1, Game.BinarySearchById(list, 42));
         }
 
-        private void ViewCharacterDetails()
+        [TestMethod]
+        public void LinearSearchByName_IsCaseInsensitiveAndPartial()
         {
-            int id = ReadInt("Enter character ID: ", 0, int.MaxValue);
-            Character found = FindByIdBinary(id);
+            List<Character> matches = Game.LinearSearchByName(Sample(), "AN"); // Alan, Dan
 
-            Console.WriteLine();
-            if (found == null)
-                Console.WriteLine("No character with ID " + id + ".");
-            else
-                Console.WriteLine(found.GetInfo());
+            Assert.AreEqual(2, matches.Count);
+            Assert.IsTrue(matches.Any(c => c.Name == "Alan"));
+            Assert.IsTrue(matches.Any(c => c.Name == "Dan"));
         }
 
-        private void SearchCharacters()
+        [TestMethod]
+        public void LinearSearchByType_ReturnsOnlyThatType()
         {
-            Console.WriteLine();
-            Console.WriteLine("=== SEARCH ===");
-            Console.WriteLine("  1) By ID   (binary search)");
-            Console.WriteLine("  2) By name (linear search, partial match)");
-            Console.WriteLine("  3) By type (linear search)");
-            int mode = ReadInt("Search by: ", 1, 3);
+            List<Character> troopers = Game.LinearSearchByType(Sample(), "trooper");
 
-            List<Character> results = new List<Character>();
-            switch (mode)
-            {
-                case 1:
-                    int id = ReadInt("Enter ID: ", 0, int.MaxValue);
-                    Character found = FindByIdBinary(id);
-                    if (found != null) results.Add(found);
-                    break;
-                case 2:
-                    string text = ReadNonEmpty("Enter name (or part of it): ");
-                    results = LinearSearchByName(_roster, text);
-                    break;
-                default:
-                    string type = ChooseCharacterType();
-                    results = LinearSearchByType(_roster, type);
-                    break;
-            }
-
-            Console.WriteLine();
-            Console.WriteLine(results.Count + " result(s):");
-            PrintCharacterTable(results);
-        }
-
-        private static string ChooseCharacterType()
-        {
-            Console.WriteLine("  1) Trooper  2) BountyHunter  3) ForceWielder");
-            int choice = ReadInt("Type: ", 1, 3);
-            return CharacterFactory.TypeNames[choice - 1];
-        }
-
-        // =====================================================================
-        //  Search algorithms (manual implementations)
-        // =====================================================================
-
-        /// <summary>Binary search needs sorted data, so sort a copy by ID first, then search it. O(log n).</summary>
-        private Character FindByIdBinary(int id)
-        {
-            List<Character> sortedById = new List<Character>(_roster);
-            InsertionSort(sortedById, CompareById);
-
-            int index = BinarySearchById(sortedById, id);
-            return index < 0 ? null : sortedById[index];
-        }
-
-        /// <summary>
-        /// Binary search by ID. The list MUST already be sorted by ID (ascending).
-        /// Returns the index of the match, or -1 if not found. O(log n).
-        /// </summary>
-        public static int BinarySearchById(List<Character> sortedById, int id)
-        {
-            int low = 0;
-            int high = sortedById.Count - 1;
-
-            while (low <= high)
-            {
-                int mid = low + (high - low) / 2;
-                int midId = sortedById[mid].Id;
-
-                if (midId == id) return mid;
-                if (midId < id) low = mid + 1;
-                else high = mid - 1;
-            }
-            return -1;
-        }
-
-        public static List<Character> LinearSearchByName(List<Character> characters, string text)
-        {
-            List<Character> matches = new List<Character>();
-            foreach (Character c in characters)
-                if (c.Name.IndexOf(text.Trim(), StringComparison.OrdinalIgnoreCase) >= 0)
-                    matches.Add(c);
-            return matches;
-        }
-
-        public static List<Character> LinearSearchByType(List<Character> characters, string type)
-        {
-            List<Character> matches = new List<Character>();
-            foreach (Character c in characters)
-                if (string.Equals(c.CharacterType, type, StringComparison.OrdinalIgnoreCase))
-                    matches.Add(c);
-            return matches;
-        }
-
-        // =====================================================================
-        //  Sorting algorithms (manual implementations) and comparers
-        // =====================================================================
-
-        /// <summary>Bubble sort with early exit. Stable, O(n^2).</summary>
-        public static void BubbleSort(List<Character> list, Comparison<Character> comparison)
-        {
-            int n = list.Count;
-            for (int pass = 0; pass < n - 1; pass++)
-            {
-                bool swapped = false;
-                for (int i = 0; i < n - 1 - pass; i++)
-                {
-                    if (comparison(list[i], list[i + 1]) > 0)
-                    {
-                        Character temp = list[i];
-                        list[i] = list[i + 1];
-                        list[i + 1] = temp;
-                        swapped = true;
-                    }
-                }
-                if (!swapped) break;
-            }
-        }
-
-        /// <summary>Insertion sort. Stable, O(n^2) worst case.</summary>
-        public static void InsertionSort(List<Character> list, Comparison<Character> comparison)
-        {
-            for (int i = 1; i < list.Count; i++)
-            {
-                Character key = list[i];
-                int j = i - 1;
-                while (j >= 0 && comparison(list[j], key) > 0)
-                {
-                    list[j + 1] = list[j];
-                    j--;
-                }
-                list[j + 1] = key;
-            }
-        }
-
-        public static int CompareById(Character a, Character b) { return a.Id.CompareTo(b.Id); }
-        public static int CompareByName(Character a, Character b) { return string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase); }
-        public static int CompareByHealth(Character a, Character b) { return a.Health.CompareTo(b.Health); }
-        public static int CompareByAttack(Character a, Character b) { return a.Attack.CompareTo(b.Attack); }
-        public static int CompareByDefence(Character a, Character b) { return a.Defence.CompareTo(b.Defence); }
-
-        // =====================================================================
-        //  Validated console input
-        // =====================================================================
-
-        private static string ReadLine(string prompt)
-        {
-            Console.Write(prompt);
-            string line = Console.ReadLine();
-            if (line == null)
-                throw new EndOfStreamException("Input stream was closed.");
-            return line;
-        }
-
-        /// <summary>Keeps asking until the user enters a whole number between min and max.</summary>
-        private static int ReadInt(string prompt, int min, int max)
-        {
-            while (true)
-            {
-                string input = ReadLine(prompt).Trim();
-                int value;
-
-                if (!int.TryParse(input, out value))
-                {
-                    Console.WriteLine("  Invalid input - please enter a whole number.");
-                    continue;
-                }
-
-                if (value < min || value > max)
-                {
-                    Console.WriteLine("  Please enter a number between " + min + " and " + max + ".");
-                    continue;
-                }
-
-                return value;
-            }
-        }
-
-        private static string ReadNonEmpty(string prompt)
-        {
-            while (true)
-            {
-                string input = ReadLine(prompt).Trim();
-                if (input.Length > 0) return input;
-                Console.WriteLine("  This field cannot be empty.");
-            }
-        }
-
-        private static bool ReadYesNo(string prompt)
-        {
-            while (true)
-            {
-                string input = ReadLine(prompt + " (y/n): ").Trim().ToLowerInvariant();
-                if (input == "y" || input == "yes") return true;
-                if (input == "n" || input == "no") return false;
-                Console.WriteLine("  Please answer y or n.");
-            }
-        }
-
-        private static void WaitForEnter()
-        {
-            ReadLine(Environment.NewLine + "Press Enter to continue...");
+            Assert.AreEqual(2, troopers.Count);
+            foreach (Character c in troopers)
+                Assert.AreEqual("Trooper", c.CharacterType);
         }
     }
 }
