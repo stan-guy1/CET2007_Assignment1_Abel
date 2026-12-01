@@ -281,7 +281,7 @@ namespace CET2007_Assignment1_Abel
             try
             {
                 engine.SaveCharacters();
-                Console.WriteLine("Characters saved to " + new DataRepository().CharactersFilePath);
+                Console.WriteLine("Characters saved successfully.");
             }
             catch (Exception ex)
             {

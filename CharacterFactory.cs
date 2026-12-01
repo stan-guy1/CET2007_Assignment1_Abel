@@ -1,8 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace CET2007_Assignment1_Abel
 {
@@ -23,16 +20,19 @@ namespace CET2007_Assignment1_Abel
 
         public static Character Create(string type, int id, string name, int health, int attack, int defence)
         {
-            if (type == null)
+            if (string.IsNullOrWhiteSpace(type))
                 throw new ArgumentException("Character type is required.", nameof(type));
 
             switch (type.Trim().ToLowerInvariant())
             {
                 case "trooper":
+                case "troops":
                     return new Troops(id, name, health, attack, defence);
                 case "bountyhunter":
+                case "bounty hunter":
                     return new BountyHunter(id, name, health, attack, defence);
                 case "forcewielder":
+                case "force wielder":
                     return new ForceWielder(id, name, health, attack, defence);
                 default:
                     throw new ArgumentException("Unknown character type '" + type + "'.", nameof(type));
@@ -60,6 +60,9 @@ namespace CET2007_Assignment1_Abel
 
         public static Character CreateRandomEnemy(Random rng)
         {
+            if (rng == null)
+                throw new ArgumentNullException(nameof(rng));
+
             int typeIndex = rng.Next(TypeNames.Length);
             string[] names = EnemyNames[typeIndex];
 
@@ -73,8 +76,8 @@ namespace CET2007_Assignment1_Abel
         {
             return new List<Character>
             {
-                Create("Troops", 1, "Sergeant Vale", 120, 18, 12),
-                Create("Troops", 2, "Corporal Dray", 110, 16, 14),
+                Create("Trooper", 1, "Sergeant Vale", 120, 18, 12),
+                Create("Trooper", 2, "Corporal Dray", 110, 16, 14),
                 Create("BountyHunter", 3, "Kessa", 85, 22, 6),
                 Create("BountyHunter", 4, "Brann", 80, 24, 5),
                 Create("ForceWielder", 5, "Aryn", 75, 20, 4),
