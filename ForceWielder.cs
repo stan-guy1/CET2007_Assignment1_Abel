@@ -19,7 +19,7 @@ namespace CET2007_Assignment1_Abel
 
         protected override string PerformSpecial(Character target)
         {
-            // Throws FullHealthException when already at full health (cooldown is then not started).
+            // Throws MaxHealthException when already at full health (cooldown is then not started).
             int restored = RestoreHealth(HealAmount);
             return Name + " uses Force Heal and restores " + restored + " health!";
         }

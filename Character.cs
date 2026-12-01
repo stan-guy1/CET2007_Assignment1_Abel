@@ -83,7 +83,7 @@ namespace CET2007_Assignment1_Abel
             return damage;
         }
 
-        /// <summary>Restores health up to MaxHealth. Throws FullHealthException if already full.</summary>
+        /// <summary>Restores health up to MaxHealth. Throws MaxHealthException if already full.</summary>
         public int RestoreHealth(int amount)
         {
             if (_health >= MaxHealth)
@@ -96,7 +96,7 @@ namespace CET2007_Assignment1_Abel
 
         /// <summary>
         /// Template method: checks the cooldown, runs the subclass ability, then starts the cooldown.
-        /// If the ability throws (e.g. FullHealthException) the cooldown is NOT started.
+        /// If the ability throws (e.g. MaxHealthException) the cooldown is NOT started.
         /// </summary>
         public string UseSpecialAbility(Character target)
         {
