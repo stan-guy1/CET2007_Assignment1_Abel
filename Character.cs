@@ -12,7 +12,7 @@ namespace CET2007_Assignment1_Abel
     /// </summary>
     public abstract class Character
     {
-        /// <summary>After a special ability is used it cannot be used again for this many turns.</summary>
+        /// <summary>After a special ability is used it cannot be used again for this many turns, keeps its fair.</summary>
         public const int SpecialCooldownTurns = 3;
 
         private const double DefendMultiplier = 0.5;
