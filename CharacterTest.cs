@@ -6,7 +6,7 @@ namespace CET2007_Assignment1_Abel
     [TestClass]
     public class CharacterTests
     {
-        // Defence 5: a Trooper with attack 20 deals 20 - 5 = 15 on a normal attack.
+        // Defence 5: a Trooper with attack 20 (for example) deals 20 - 5 = 15 on a normal attack.
         private static Character Dummy(int hp = 100)
         {
             return new BountyHunter(99, "Dummy", hp, 10, 5);
